@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050909">
+<title>GÖLGE — Geospatial Intelligence</title>
+<style>
+:root{--bg:#050909;--panel:#080e10;--panel2:#0b1416;--line:#1b3435;--green:#39ff14;--green2:#00d879;--text:#d8e7e1;--muted:#718780;--red:#ff3e65;--amber:#ffbd4a;--blue:#42d9e8}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--text);font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;overflow:hidden}
+button,input{font:inherit}button{cursor:pointer;color:inherit}
+.shell{height:100dvh;min-height:540px;display:grid;grid-template-rows:56px 1fr 30px;background:#050909}
+.top{display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #1b3435;background:linear-gradient(90deg,#080e10,#0a1315 55%,#080e10);z-index:4}
+.brand{display:flex;align-items:center;gap:10px}.brandmark{width:25px;height:25px;border:1px solid #7a7628;border-radius:50%;display:grid;place-items:center;color:#d8ca52;box-shadow:0 0 12px #b6a62b33;font-size:16px}.brandname{font-size:15px;letter-spacing:5px;font-weight:800}.brand small{display:block;font-size:7px;letter-spacing:1.8px;color:#8b9c96;margin-top:1px}
+.topcenter{font-size:9px;color:#7a9a8b;letter-spacing:1px}.topcenter b{color:var(--green);font-weight:500}.topright{display:flex;align-items:center;gap:15px;font-size:9px;color:#8ba69b}.online{color:var(--green)}.support{border:1px solid #665b25;color:#d6c65a;background:#17180e;padding:6px 10px;border-radius:3px;font-size:8px;letter-spacing:1px}
+.workspace{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 265px;gap:7px;padding:7px;background:#050909}
+.left,.right{min-height:0;display:flex;flex-direction:column;gap:7px;z-index:2}.box{background:linear-gradient(160deg,#0a1214,#070c0e);border:1px solid #1a3031;box-shadow:0 5px 18px #0008}.boxtitle{height:28px;padding:7px 9px;border-bottom:1px solid #142526;color:#9cb4aa;font-size:8px;letter-spacing:1.6px;display:flex;justify-content:space-between}.boxtitle em{font-style:normal;color:#536e65;font-size:7px}
+.layerlist{padding:5px 8px}.group{font-size:7px;letter-spacing:1.2px;color:#628078;margin:8px 0 4px}.layer{display:flex;align-items:center;gap:7px;padding:5px 2px;color:#9eaea8;font-size:8px;border-bottom:1px solid #101b1d}.layer .ico{width:12px;color:#55c9bb;text-align:center}.layer .count{margin-left:auto;color:#5d8173}.toggle{margin-left:auto;width:17px;height:9px;border-radius:8px;background:#263536;position:relative}.toggle:after{content:"";position:absolute;width:7px;height:7px;top:1px;left:1px;border-radius:50%;background:#6a7a76}.toggle.on{background:#245b37}.toggle.on:after{left:9px;background:var(--green);box-shadow:0 0 6px var(--green)}
+.presets{padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:7px}.preset{font-size:7px;color:#849a91;padding:5px 4px;border:1px solid #172b2c;background:#0a1315}.preset:before{content:"●";color:#4c9d9a;margin-right:5px}.preset.active{border-color:#466d3a;color:#d6e7d9}.preset.active:before{color:var(--green)}
+.map{position:relative;overflow:hidden;min-width:0;background:#090e10;border:1px solid #182a2d;isolation:isolate}
+.map:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 47% 44%,#111c1d 0,#0b1214 46%,#070b0d 100%);z-index:-3}
+.mapgrid{position:absolute;inset:0;opacity:.17;background-image:linear-gradient(#2d4747 1px,transparent 1px),linear-gradient(90deg,#2d4747 1px,transparent 1px);background-size:58px 58px;z-index:-2}
+.terrain{position:absolute;inset:-5%;width:110%;height:110%;z-index:-1;opacity:.58}
+.maplabel{position:absolute;color:#a3b0a9;font:8px ui-sans-serif,Arial;letter-spacing:.4px;text-shadow:0 1px 4px #000}.maplabel.dim{color:#586d66}
+.maphead{position:absolute;top:10px;left:12px;display:flex;gap:7px;align-items:center;z-index:1}.chip{font-size:7px;padding:5px 7px;background:#071011d9;border:1px solid #203839;color:#91aaa0}.chip.green{color:var(--green);border-color:#27653c}
+.maptools{position:absolute;right:11px;top:10px;display:flex;flex-direction:column;gap:4px}.maptools button{width:27px;height:25px;border:1px solid #294142;background:#081112e8;color:#9db8ad;font-size:14px}
+.marker{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px 2px #39ff1480,0 0 18px #39ff1450;animation:pulse 2.8s infinite}.marker.big{width:10px;height:10px;background:#baff77;box-shadow:0 0 0 4px #39ff1425,0 0 16px #39ff14}.marker:after{content:"";position:absolute;inset:-5px;border:1px solid #39ff1440;border-radius:50%}
+@keyframes pulse{50%{opacity:.55;transform:scale(.82)}}
+.mapcross{position:absolute;left:52%;top:51%;width:22px;height:22px;border:1px solid #7cff9b80;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 15px #39ff1433}.mapcross:before,.mapcross:after{content:"";position:absolute;background:#8cff9b}.mapcross:before{width:1px;height:34px;left:10px;top:-7px}.mapcross:after{height:1px;width:34px;top:10px;left:-7px}
+.mapfoot{position:absolute;bottom:9px;left:10px;right:10px;display:flex;justify-content:space-between;color:#81978e;font-size:7px;text-shadow:0 1px 4px #000}
+.right .box{overflow:hidden}.toolgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:9px}.tool{height:43px;background:#0b1517;border:1px solid #1a3032;color:#6f9288;font-size:7px;display:grid;place-items:center;gap:2px}.tool strong{font-size:13px;color:#6fe7c2;font-weight:500}.tool.selected{border-color:#288f8a;background:#0b2424;color:#a5d9ce}.tool.selected strong{color:#54fff0}
+.alert{padding:8px 9px;border-bottom:1px solid #152527;font-size:8px;color:#a2b2ab}.alerthead{display:flex;gap:6px;align-items:center;color:#d2e0d8;margin-bottom:4px}.dot{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 6px currentColor}.alert p{margin:0 0 0 11px;color:#7c948a;line-height:1.5}.alert time{float:right;color:#526b62;font-size:7px}.alert.warn .dot{background:var(--amber)}.alert.red .dot{background:var(--red)}
+.status{display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#070d0f;border-top:1px solid #1b3030;color:#60776e;font-size:7px;letter-spacing:.3px}.status b{color:var(--green);font-weight:500}.status .stats{display:flex;gap:18px}
+.mobilebar{display:none}
+
+.home{min-height:0;overflow:auto;padding:clamp(22px,5vh,52px) clamp(18px,5vw,70px) 40px;background:radial-gradient(ellipse at 50% 20%,#0c2418 0%,#07120d 42%,#050909 78%);position:relative}
+.homeintro{max-width:1120px;margin:0 auto 24px}.eyebrow{color:#39ff91;font-size:9px;letter-spacing:2px;font-weight:bold}.homeintro h1{font:800 clamp(21px,2.5vw,30px)/1.2 ui-sans-serif,Arial;margin:10px 0;color:#e5f3eb}.homeintro p{color:#81978c;font:12px ui-sans-serif,Arial;margin:0}
+.homecards{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.homecard{min-height:205px;text-align:left;display:flex;align-items:center;gap:16px;padding:20px;background:linear-gradient(145deg,#0b1c14,#08120e);border:1px solid #185b36;border-radius:13px;transition:transform .25s,border-color .25s,box-shadow .25s}
+.homecard:hover{transform:translateY(-4px);border-color:#39ff91;box-shadow:0 0 24px #39ff9120}
+.homeicon{width:70px;height:70px;flex:0 0 70px;display:grid;place-items:center;border:1px solid #188c50;border-radius:12px;background:radial-gradient(circle,#123d27,#091a11);color:#54ff9d;font-size:28px;box-shadow:inset 0 0 18px #39ff9120,0 0 14px #39ff9112}
+.hometxt{display:flex;flex-direction:column;gap:7px}.hometxt b{font:800 17px ui-sans-serif,Arial;letter-spacing:1.5px;color:#e2f3e9}.hometxt small{font:9px ui-sans-serif,Arial;color:#8aa69a}.hometxt em{font:600 9px/1.7 ui-sans-serif,Arial;color:#d2e4d9;font-style:normal}.hometxt strong{font:800 9px ui-sans-serif,Arial;letter-spacing:1px;color:#39ff91;margin-top:2px}
+.homebottom{max-width:1120px;margin:36px auto 0;padding-top:13px;border-top:1px solid #17432c;display:flex;justify-content:space-between;color:#5d796b;font-size:8px;letter-spacing:1px}.homebottom span:last-child{color:#39ff91}
+@media(max-width:900px){.homecards{grid-template-columns:1fr;max-width:680px}.homecard{min-height:130px}.homeintro{max-width:680px}}
+@media(max-width:620px){.home{padding:24px 14px 30px}.homecard{min-height:116px;padding:14px}.homeicon{width:58px;height:58px;flex-basis:58px}.homebottom{margin-top:25px}}
+
+@media(max-width:900px){.workspace{grid-template-columns:minmax(0,1fr) 245px}.topcenter{display:none}.map{min-height:450px}}
+@media(max-width:620px){html,body{overflow:auto}.shell{height:auto;min-height:100dvh;grid-template-rows:50px 1fr 28px}.top{padding:0 10px}.brandname{font-size:13px}.topright{gap:7px}.support{display:none}.workspace{display:flex;flex-direction:column;padding:5px;gap:6px}.map{order:0;height:55vh;min-height:330px}.right{display:flex;order:1}.status{position:sticky;bottom:0}.maphead{top:7px;left:7px}.maptools{right:7px;top:7px}}
+
+#leafletMap{position:absolute;inset:0;z-index:0;background:#0a1112}
+.leaflet-container{background:#0a1112;color:#d8e7e1;font:10px ui-monospace,monospace}
+.leaflet-tile-pane{filter:invert(.88) hue-rotate(165deg) brightness(.72) saturate(.55) contrast(1.12)}
+.leaflet-tile{filter:none!important}
+.leaflet-control-attribution{background:#07100dcc!important;color:#789087!important;font-size:8px!important}
+.leaflet-control-attribution a{color:#65cfa0!important}
+.leaflet-bar a{background:#091414!important;color:#9cebc1!important;border-color:#24413b!important}
+.leaflet-bar a:hover{background:#10251b!important}
+.golge-pin{width:13px;height:13px;border-radius:50%;background:#39ff14;border:2px solid #d5ffd0;box-shadow:0 0 0 5px #39ff1428,0 0 18px #39ff14}
+.golge-user-pin{width:16px;height:16px;border-radius:50%;background:#45e8ff;border:2px solid #e3ffff;box-shadow:0 0 0 7px #45e8ff30,0 0 20px #45e8ff}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0a1715;color:#d9eee2;border:1px solid #24543c}
+
+
+.coordpanel{padding:9px;display:grid;gap:6px}
+.coordlabel{font-size:7px;letter-spacing:1.1px;color:#6d9b83;margin:2px 0}
+.targetlabel{margin-top:8px;color:#39ff91}
+.coordvalue,.coordinput{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border:1px solid #1b3435;background:#071011;color:#7f9a8d;font-size:8px}
+.coordvalue b{color:#d8eee0;font-size:9px;font-weight:500}
+.coordinput input{width:116px;min-width:0;border:0;outline:0;background:transparent;color:#d8eee0;text-align:right;font:9px ui-monospace,monospace}
+.coordinput input::placeholder{color:#49645a}
+.routebtn,.clearbtn{padding:8px;border:1px solid #23864b;background:#092116;color:#48ff91;font:700 8px ui-monospace,monospace;letter-spacing:.8px}
+.routebtn:hover{background:#103a22;box-shadow:0 0 14px #39ff9130}
+.clearbtn{border-color:#263b34;background:#0a1210;color:#789087}
+.leaflet-overlay-pane path.golge-route{filter:drop-shadow(0 0 4px #39ff14) drop-shadow(0 0 9px #39ff14)}
+
+
+.maphint{font-size:7px;line-height:1.5;color:#70a58a;padding:5px 2px;border-top:1px solid #142b22;margin-top:4px}
+.routebtn:disabled,.clearbtn:disabled{opacity:.35;cursor:not-allowed}
+.navsummary{font-size:8px;color:#39ff91;padding:6px 7px;background:#07130d;border:1px solid #19452c}
+.navsteps{max-height:190px;overflow:auto;display:grid;gap:4px}
+.navstep{padding:6px 7px;border:1px solid #1b3435;background:#071011;color:#b9cbc1;font-size:8px;line-height:1.45}
+.navstep.current{border-color:#39ff91;box-shadow:inset 2px 0 #39ff91;background:#0b1d13}
+.navstep b{color:#39ff91;font-weight:600}
+.navempty{font-size:7px;color:#62796e;padding:5px}
+
+
+.voicebtn{border:1px solid #245c3b;background:#0a1b12;color:#8dffb3;padding:7px;font:700 8px ui-monospace,monospace}
+
+
+/* Android PWA responsive layout */
+@media (max-width: 760px) {
+  html, body { width:100%; min-width:0; overflow-x:hidden; }
+  .shell { min-height:100dvh; height:auto; grid-template-rows:52px minmax(0,1fr) 25px; }
+  .top { padding:0 10px; gap:8px; }
+  .topcenter { display:none!important; }
+  .brandname { font-size:12px; }
+  .topright { gap:5px; font-size:8px; }
+  .support { padding:5px 7px; font-size:7px; }
+  .workspace { display:flex!important; flex-direction:column; gap:6px; padding:6px; min-height:0; }
+  .map { order:0; width:100%; height:58dvh; min-height:330px; max-height:680px; flex:none; }
+  .right { order:1; display:flex!important; width:100%; min-width:0; }
+  .coordpanel { padding:12px; gap:9px; }
+  .coordvalue, .coordinput { min-height:38px; font-size:10px; }
+  .coordvalue b, .coordinput input { font-size:12px; }
+  .routebtn, .clearbtn { min-height:42px; font-size:10px; }
+  .navsteps { max-height:220px; }
+  .navstep { font-size:10px; padding:9px; }
+  .maphead { top:8px; left:8px; }
+  .maptools { top:8px; right:8px; }
+  .status { position:relative; bottom:auto; font-size:7px; }
+  .leaflet-control-zoom a { width:38px!important; height:38px!important; line-height:38px!important; }
+}
+@media (max-width:420px) {
+  .map { height:54dvh; min-height:300px; }
+  .topright #systemOnline { display:none; }
+  .brand small { font-size:6px; }
+}
+
+</style>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="GÖLGE MOBILE">
+<meta name="description" content="GÖLGE MOBILE intelligence analysis terminal">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+
+</head>
+<body>
+<div class="shell">
+<header class="top">
+ <button class="brand" id="goHome" style="border:0;background:none;text-align:left;padding:0"><div class="brandmark">◎</div><div><div class="brandname">GÖLGE</div><small>GLOBAL INTELLIGENCE TERMINAL</small></div></button>
+ <div class="topcenter">ZULU <b id="clock">--:--:--</b>　 <b>● CONNECTED</b>　 NODE <b>ANK-02</b></div>
+ <div class="topright"><span class="online">● SYSTEM ONLINE</span><button class="support" id="backHome">← DASHBOARD</button></div>
+</header>
+
+<section class="home" id="home">
+ <div class="homeintro"><div class="eyebrow">GÖLGE MOBILE / 01</div><h1>OPERATIONAL DASHBOARD</h1><p>Analiz modülünü seçin ve operasyon alanına geçin.</p></div>
+ <div class="homecards">
+  <button class="homecard" data-open="geoint"><span class="homeicon">⌖</span><span class="hometxt"><b>GEOINT</b><small>GEOSPATIAL INTELLIGENCE</small><em>GPS TRACKING · TERRAIN ANALYSIS<br>COORDINATE TOOLS · OFFLINE MAPS</em><strong>OPEN MODULE →</strong></span></button>
+  <button class="homecard" data-open="osint"><span class="homeicon">◎</span><span class="hometxt"><b>OSINT</b><small>OPEN-SOURCE INTELLIGENCE</small><em>IP & DOMAIN · DNS / WHOIS<br>NEWS MONITOR · SOURCE ARCHIVE</em><strong>OPEN MODULE →</strong></span></button>
+  <button class="homecard" data-open="forensics"><span class="homeicon">⌁</span><span class="hometxt"><b>FORENSICS</b><small>DIGITAL FORENSIC ANALYSIS</small><em>EXIF · SHA-256 · FILE SIGNATURES<br>PDF INSPECTION · EVIDENCE LOG</em><strong>OPEN MODULE →</strong></span></button>
+ </div>
+ <div class="homebottom"><span>LOCAL INTELLIGENCE WORKSPACE</span><span>● SYSTEM ONLINE</span></div>
+</section>
+
+<div class="workspace" id="geointPage" style="display:none">
+
+<main class="map" aria-label="Geospatial map interface">
+ <div id="leafletMap" aria-label="Etkileşimli Ankara haritası"></div>
+ <div class="maphead"><span class="chip green">● GEOINT ACTIVE</span><span class="chip">BASE LAYER / DARK</span><span class="chip">WGS84</span></div>
+
+ <div class="maptools"><button id="zoomIn">+</button><button id="zoomOut">−</button><button id="locate" title="Konum al">⌖</button></div>
+ <div class="mapfoot"><span>MAP DATA: OPENSTREETMAP · LIVE</span><span id="coords">39.9334° N / 32.8597° E</span><span>ALT 938 M</span></div>
+</main>
+<aside class="right">
+ <section class="box"><div class="boxtitle">⌖ COORDINATE CONTROL <em>WGS84</em></div>
+  <div class="coordpanel">
+   <div class="coordlabel">CURRENT COORDINATES</div>
+   <button id="gps" class="routebtn">◎ ACQUIRE DEVICE POSITION</button>
+   <div id="gpsstatus" style="font-size:7px;color:#718780;margin:2px 0">GPS STATUS: STANDBY</div>
+   <div class="coordvalue"><span>LAT</span><b id="lat">--</b></div>
+   <div class="coordvalue"><span>LON</span><b id="lon">--</b></div>
+   <div class="coordlabel targetlabel">TARGET COORDINATES</div>
+   <label class="coordinput"><span>LAT</span><input id="targetLat" type="number" step="any" placeholder="39.9334"></label>
+   <label class="coordinput"><span>LON</span><input id="targetLon" type="number" step="any" placeholder="32.8597"></label>
+   <div class="maphint">MAP: CLICK ANY POINT TO SET DESTINATION</div>
+   <button id="createRoute" class="routebtn">CALCULATE ROAD ROUTE</button>
+   <button id="startNav" class="routebtn" disabled>▶ START NAVIGATION</button>
+   <button id="stopNav" class="clearbtn" disabled>■ STOP NAVIGATION</button>
+   <button id="clearRoute" class="clearbtn">CLEAR ROUTE</button>
+   <div id="navSummary" class="navsummary">ROUTE: NOT CALCULATED</div>
+   <div id="voiceStatus" class="maphint">VOICE GUIDANCE: READY · START NAVIGATION TO ENABLE</div>
+   <div id="navSteps" class="navsteps"><div class="navempty">Route instructions will appear here.</div></div>
+  </div>
+ </section>
+</aside>
+</div>
+<footer class="status"><div>GÖLGE MOBILE <b>v0.2 / GEOINT</b></div><div class="stats"><span>CPU <b>—</b></span><span>GPS <b id="gpsmini">STANDBY</b></span><span>NETWORK <b>LOCAL</b></span></div><div>SECURE LOCAL SESSION · ANK-02</div></footer>
+</div>
+<script>
+
+document.querySelectorAll('[data-open]').forEach(card=>card.addEventListener('click',()=>{
+ const module=card.dataset.open;
+ if(module==='geoint'){
+  document.getElementById('home').style.display='none';
+  document.getElementById('geointPage').style.display='grid';
+  document.getElementById('backHome').style.display='inline-block';
+  if(geoMap){setTimeout(()=>{geoMap.invalidateSize(true);geoMap.setView([39.9334,32.8597],10);},180);}
+ }
+ else {alert(module.toUpperCase()+' modülü henüz geliştirme aşamasında.');}
+}));
+function showHome(){document.getElementById('geointPage').style.display='none';document.getElementById('home').style.display='block';}
+document.getElementById('goHome').addEventListener('click',showHome);
+document.getElementById('backHome').addEventListener('click',showHome);
+
+const clock=document.getElementById('clock');function tick(){clock.textContent=new Date().toISOString().slice(11,19)}tick();setInterval(tick,1000);
+document.querySelectorAll('.toggle').forEach(t=>t.addEventListener('click',()=>t.classList.toggle('on')));
+document.querySelectorAll('.preset').forEach(p=>p.addEventListener('click',()=>{document.querySelectorAll('.preset').forEach(x=>x.classList.remove('active'));p.classList.add('active')}));
+document.querySelectorAll('.tool').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tool').forEach(x=>x.classList.remove('selected'));t.classList.add('selected')}));
+let geoMap=null,userMarker=null,accuracyCircle=null,currentCoords=null,targetMarker=null,routeLine=null,routeSteps=[],navWatchId=null,currentStepIndex=0,offRouteCount=0,isRerouting=false,lastSpokenStep=-1;
+function setPos(c){currentCoords=[c.latitude,c.longitude];document.getElementById('lat').textContent=c.latitude.toFixed(6);document.getElementById('lon').textContent=c.longitude.toFixed(6);document.getElementById('coords').textContent=c.latitude.toFixed(5)+'° / '+c.longitude.toFixed(5)+'°';document.getElementById('gpsstatus').textContent='GPS STATUS: FIX ACQUIRED';document.getElementById('gpsmini').textContent='FIX ACQUIRED';document.getElementById('gpsmini').style.color='var(--green)'}
+function locate(){
+ const status=document.getElementById('gpsstatus');
+ if(!navigator.geolocation){status.textContent='GPS STATUS: UNSUPPORTED';return;}
+ status.textContent='GPS STATUS: REQUESTING...';
+ navigator.geolocation.getCurrentPosition(position=>{
+  setPos(position.coords);
+  const ll=[position.coords.latitude,position.coords.longitude];
+  if(geoMap){
+   geoMap.setView(ll,15);
+   if(userMarker)geoMap.removeLayer(userMarker);
+   if(accuracyCircle)geoMap.removeLayer(accuracyCircle);
+   userMarker=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="golge-user-pin"></div>',iconSize:[16,16],iconAnchor:[8,8]})}).addTo(geoMap).bindPopup('DEVICE POSITION');
+   accuracyCircle=L.circle(ll,{radius:position.coords.accuracy,color:'#45e8ff',weight:1,fillColor:'#45e8ff',fillOpacity:.08}).addTo(geoMap);
+  }
+ },error=>{
+  status.textContent='GPS STATUS: '+error.message.toUpperCase();
+  document.getElementById('gpsmini').textContent='UNAVAILABLE';
+ },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+}
+
+document.getElementById('gps').onclick=locate;document.getElementById('locate').onclick=locate;
+
+function formatManeuver(step){
+ const m=step.maneuver||{},type=m.type||'continue',mod=m.modifier||'';
+ const directions={
+  'uturn':'U dönüşü yap','sharp right':'keskin sağa dön','right':'sağa dön','slight right':'hafif sağa dön',
+  'straight':'düz devam et','slight left':'hafif sola dön','left':'sola dön','sharp left':'keskin sola dön'
+ };
+ let text=type==='depart'?'Yola çık':type==='arrive'?'Hedefine ulaştın':type==='roundabout'?'Göbekten dön':type==='merge'?'Yola katıl':type==='on ramp'?'Bağlantı yoluna gir':type==='off ramp'?'Çıkışı kullan':type==='fork'?'Yol ayrımında':type==='end of road'?'Yol sonunda': 'Devam et';
+ if(directions[mod])text=directions[mod];
+ if(step.name)text+=' · '+step.name;
+ return text;
+}
+function speak(text){
+ if(!('speechSynthesis' in window)){document.getElementById('voiceStatus').textContent='VOICE GUIDANCE: NOT SUPPORTED';return;}
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(text);
+ utterance.lang='tr-TR';utterance.rate=1;utterance.pitch=1;
+ window.speechSynthesis.speak(utterance);
+ document.getElementById('voiceStatus').textContent='VOICE GUIDANCE: SPEAKING';
+ utterance.onend=()=>{document.getElementById('voiceStatus').textContent='VOICE GUIDANCE: ACTIVE';};
+}
+function renderNavSteps(){
+ const box=document.getElementById('navSteps');
+ if(!routeSteps.length){box.innerHTML='<div class="navempty">No route instructions.</div>';return;}
+ box.innerHTML=routeSteps.map((step,i)=>{
+  const km=step.distance>=1000?(step.distance/1000).toFixed(1)+' km':Math.round(step.distance)+' m';
+  return `<div class="navstep ${i===currentStepIndex?'current':''}" id="navstep-${i}"><b>${String(i+1).padStart(2,'0')} · ${formatManeuver(step)}</b><br>${km}</div>`;
+ }).join('');
+}
+async function calculateRoute(options={}){
+ const lat=Number(document.getElementById('targetLat').value);
+ const lon=Number(document.getElementById('targetLon').value);
+ if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat > 90||lon < -180||lon > 180){document.getElementById('gpsstatus').textContent='TARGET COORDINATES: INVALID';return;}
+ if(!currentCoords){document.getElementById('gpsstatus').textContent='GET DEVICE POSITION FIRST';return;}
+ if(targetMarker)geoMap.removeLayer(targetMarker);
+ if(routeLine)geoMap.removeLayer(routeLine);
+ routeSteps=[];currentStepIndex=0;
+ const target=[lat,lon];
+ targetMarker=L.marker(target,{icon:L.divIcon({className:'',html:'<div class="golge-pin"></div>',iconSize:[13,13],iconAnchor:[6,6]})}).addTo(geoMap).bindPopup('TARGET · '+lat.toFixed(6)+', '+lon.toFixed(6));
+ document.getElementById('gpsstatus').textContent=options.reroute?'OFF ROUTE · RE-CALCULATING...':'ROUTE STATUS: CALCULATING...';
+ document.getElementById('navSummary').textContent='ROUTE: CALCULATING...';
+ const startPoint=currentCoords;
+ const url=`https://router.project-osrm.org/route/v1/driving/${startPoint[1]},${startPoint[0]};${target[1]},${target[0]}?overview=full&geometries=geojson&steps=true`;
+ try{
+  const response=await fetch(url);
+  if(!response.ok)throw new Error('Routing service HTTP '+response.status);
+  const data=await response.json();
+  if(data.code!=='Ok'||!data.routes?.length)throw new Error('No drivable route found');
+  const route=data.routes[0];
+  routeSteps=(route.legs||[]).flatMap(leg=>leg.steps||[]);
+  const latlngs=route.geometry.coordinates.map(point=>[point[1],point[0]]);
+  routeLine=L.polyline(latlngs,{color:'#39ff14',weight:5,opacity:.98,className:'golge-route',lineCap:'round',lineJoin:'round'}).addTo(geoMap);
+  geoMap.fitBounds(routeLine.getBounds(),{padding:[55,55]});
+  const km=(route.distance/1000).toFixed(2),mins=Math.round(route.duration/60);
+  document.getElementById('navSummary').textContent=`${km} KM · ~${mins} MIN · ${routeSteps.length} MANEUVERS`;
+  document.getElementById('gpsstatus').textContent=options.reroute?`NEW ROUTE READY · ${km} KM`:`ROAD ROUTE READY · ${km} KM`;
+  offRouteCount=0;isRerouting=false;lastSpokenStep=-1;
+  if(options.reroute){speak('Rot yeniden hesaplandı. Yeni rotaya yönlendiriliyorsun.');}
+  document.getElementById('startNav').disabled=false;
+  renderNavSteps();
+ }catch(error){
+  isRerouting=false;
+  document.getElementById('gpsstatus').textContent='ROUTE ERROR: '+error.message.toUpperCase();
+  document.getElementById('navSummary').textContent='ROUTE: FAILED';
+  if(targetMarker){geoMap.removeLayer(targetMarker);targetMarker=null;}
+ }
+}
+document.getElementById('createRoute').addEventListener('click',calculateRoute);
+document.getElementById('startNav').addEventListener('click',()=>{
+ if(!routeLine||!routeSteps.length)return;
+ if(!navigator.geolocation){document.getElementById('gpsstatus').textContent='GPS NOT SUPPORTED';return;}
+ if(navWatchId!==null)navigator.geolocation.clearWatch(navWatchId);
+ document.getElementById('startNav').disabled=true;
+ document.getElementById('stopNav').disabled=false;
+ document.getElementById('gpsstatus').textContent='NAVIGATION ACTIVE · GPS TRACKING';
+ currentStepIndex=0;lastSpokenStep=-1;offRouteCount=0;
+ speak('Navigasyon başladı. '+formatManeuver(routeSteps[0]));
+ lastSpokenStep=0;
+ navWatchId=navigator.geolocation.watchPosition(position=>{
+  setPos(position.coords);
+  const here=[position.coords.latitude,position.coords.longitude];
+  if(userMarker)userMarker.setLatLng(here);
+  else userMarker=L.marker(here,{icon:L.divIcon({className:'',html:'<div class="golge-user-pin"></div>',iconSize:[16,16],iconAnchor:[8,8]})}).addTo(geoMap);
+  geoMap.panTo(here,{animate:true,duration:.5});
+
+  // Distance from live position to the nearest point on the planned route.
+  if(routeLine){
+   const layerPoint=geoMap.latLngToLayerPoint(here);
+   const nearest=routeLine.closestLayerPoint(layerPoint);
+   const nearestLatLng=geoMap.layerPointToLatLng(nearest);
+   const offDistance=geoMap.distance(here,nearestLatLng);
+   if(offDistance>55)offRouteCount++;else offRouteCount=0;
+   if(offRouteCount>=3&&!isRerouting){
+    isRerouting=true;
+    calculateRoute({reroute:true});
+    return;
+   }
+  }
+
+  // Advance to next instruction as the user approaches a maneuver.
+  let nearestStep=currentStepIndex,nearestDist=Infinity;
+  for(let i=currentStepIndex;i<routeSteps.length;i++){
+   const loc=routeSteps[i].maneuver?.location;if(!loc)continue;
+   const d=geoMap.distance(here,[loc[1],loc[0]]);
+   if(d<nearestDist){nearestDist=d;nearestStep=i;}
+  }
+  if(nearestStep>currentStepIndex&&nearestDist<45){
+   currentStepIndex=nearestStep;
+   if(lastSpokenStep!==currentStepIndex){speak(formatManeuver(routeSteps[currentStepIndex]));lastSpokenStep=currentStepIndex;}
+   renderNavSteps();
+  }
+  const targetLat=Number(document.getElementById('targetLat').value),targetLon=Number(document.getElementById('targetLon').value);
+  const remaining=geoMap.distance(here,[targetLat,targetLon]);
+  document.getElementById('navSummary').textContent=`NAVIGATING · DESTINATION ${remaining<1000?Math.round(remaining)+' M':(remaining/1000).toFixed(2)+' KM'} AWAY`;
+ },error=>{
+  document.getElementById('gpsstatus').textContent='GPS ERROR: '+error.message.toUpperCase();
+ },{enableHighAccuracy:true,maximumAge:1000,timeout:15000});
+});
+document.getElementById('stopNav').addEventListener('click',()=>{
+ if(navWatchId!==null)navigator.geolocation.clearWatch(navWatchId);
+ navWatchId=null;
+ document.getElementById('startNav').disabled=false;
+ document.getElementById('stopNav').disabled=true;
+ if('speechSynthesis' in window)window.speechSynthesis.cancel();
+ document.getElementById('voiceStatus').textContent='VOICE GUIDANCE: STOPPED';
+ document.getElementById('gpsstatus').textContent='NAVIGATION STOPPED';
+});
+document.getElementById('clearRoute').addEventListener('click',()=>{
+ if(navWatchId!==null){navigator.geolocation.clearWatch(navWatchId);navWatchId=null;}
+ if(targetMarker)geoMap.removeLayer(targetMarker);
+ if(routeLine)geoMap.removeLayer(routeLine);
+ targetMarker=null;routeLine=null;routeSteps=[];currentStepIndex=0;
+ document.getElementById('startNav').disabled=true;
+ document.getElementById('stopNav').disabled=true;
+ document.getElementById('navSummary').textContent='ROUTE: NOT CALCULATED';
+ renderNavSteps();
+ document.getElementById('gpsstatus').textContent='ROUTE CLEARED';
+});
+
+
+</script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+geoMap=L.map('leafletMap',{zoomControl:false,preferCanvas:true}).setView([39.9334,32.8597],10);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+ maxZoom:19,
+ attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+}).addTo(geoMap);
+L.control.zoom({position:'bottomright'}).addTo(geoMap);
+geoMap.on('click',event=>{
+ const lat=event.latlng.lat,lon=event.latlng.lng;
+ document.getElementById('targetLat').value=lat.toFixed(6);
+ document.getElementById('targetLon').value=lon.toFixed(6);
+ if(targetMarker)geoMap.removeLayer(targetMarker);
+ targetMarker=L.marker([lat,lon],{icon:L.divIcon({className:'',html:'<div class="golge-pin"></div>',iconSize:[13,13],iconAnchor:[6,6]})}).addTo(geoMap).bindPopup('SELECTED DESTINATION').openPopup();
+ document.getElementById('gpsstatus').textContent='TARGET SELECTED · CALCULATE ROUTE';
+ document.getElementById('navSummary').textContent='TARGET SELECTED · READY TO ROUTE';
+});
+
+L.marker([39.9334,32.8597],{icon:L.divIcon({className:'',html:'<div class="golge-pin"></div>',iconSize:[13,13],iconAnchor:[6,6]})}).addTo(geoMap).bindPopup('ANKARA · MAP CENTER');
+document.getElementById('zoomIn').onclick=()=>geoMap.zoomIn();
+document.getElementById('zoomOut').onclick=()=>geoMap.zoomOut();
+setTimeout(()=>geoMap.invalidateSize(),250);
+</script>
+
+
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(err => {
+      console.warn('GÖLGE service worker registration failed:', err);
+    });
+  });
+}
+</script>
+
+</body></html>
